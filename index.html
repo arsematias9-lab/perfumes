@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo de Perfumes</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1e1e2f, #2c2c54);
+    color: white;
+}
+
+header {
+    text-align: center;
+    padding: 20px;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background: #2f2f4f;
+    border-radius: 15px;
+    width: 250px;
+    padding: 15px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+}
+
+.card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+input {
+    width: 90%;
+    padding: 5px;
+    margin: 5px 0;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    background: #ff6b81;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+button:hover {
+    background: #ff4757;
+}
+
+.add-section {
+    text-align: center;
+    margin: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🌸 Catálogo de Perfumes 🌸</header>
+
+<div class="add-section">
+    <input type="text" id="name" placeholder="Nombre del perfume">
+    <input type="number" id="price" placeholder="Precio">
+    <input type="file" id="imageInput" accept="image/*">
+    <br>
+    <button onclick="addPerfume()">Agregar Perfume</button>
+</div>
+
+<div class="container" id="catalog"></div>
+
+<script>
+let perfumes = JSON.parse(localStorage.getItem("perfumes")) || [];
+
+function saveData() {
+    localStorage.setItem("perfumes", JSON.stringify(perfumes));
+}
+
+function addPerfume() {
+    const name = document.getElementById("name").value;
+    const price = document.getElementById("price").value;
+    const imageInput = document.getElementById("imageInput");
+
+    if (!name || !price || !imageInput.files[0]) {
+        alert("Completá todos los campos");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        perfumes.push({
+            name: name,
+            price: price,
+            image: e.target.result
+        });
+        saveData();
+        displayPerfumes();
+    };
+    reader.readAsDataURL(imageInput.files[0]);
+
+    document.getElementById("name").value = "";
+    document.getElementById("price").value = "";
+    document.getElementById("imageInput").value = "";
+}
+
+function deletePerfume(index) {
+    perfumes.splice(index, 1);
+    saveData();
+    displayPerfumes();
+}
+
+function updatePrice(index, newPrice) {
+    perfumes[index].price = newPrice;
+    saveData();
+}
+
+function displayPerfumes() {
+    const catalog = document.getElementById("catalog");
+    catalog.innerHTML = "";
+
+    perfumes.forEach((perfume, index) => {
+        catalog.innerHTML += `
+            <div class="card">
+                <img src="${perfume.image}">
+                <h3>${perfume.name}</h3>
+                <input type="number" value="${perfume.price}" 
+                       onchange="updatePrice(${index}, this.value)">
+                <button onclick="deletePerfume(${index})">Eliminar</button>
+            </div>
+        `;
+    });
+}
+
+displayPerfumes();
+</script>
+
+</body>
+</html>
